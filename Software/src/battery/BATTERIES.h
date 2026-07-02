@@ -65,6 +65,7 @@ void setup_shunt();
 #include "THUNDERSTRUCK-BMS.h"
 #include "VOLVO-SPA-BATTERY.h"
 #include "VOLVO-SPA-HYBRID-BATTERY.h"
+#include "ZEROMOTORCYCLE-14.4-BATTERY.h"
 
 void setup_battery(void);
 Battery* create_battery(BatteryType type);
