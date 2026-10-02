@@ -71,6 +71,9 @@ class StarkHal : public Esp32Hal {
     }
     return GPIO_NUM_25;
   }
+  // Pins to be latched across a reset/OTA reboot (RTC-capable pins only): BMS_POWER can be GPIO25
+  virtual std::vector<gpio_num_t> reset_hold_pins() { return {GPIO_NUM_25}; }
+
   virtual gpio_num_t SECOND_BATTERY_CONTACTORS_PIN() { return GPIO_NUM_19; }
   virtual gpio_num_t TRIPLE_BATTERY_CONTACTORS_PIN() { return GPIO_NUM_15; }
   virtual gpio_num_t BMS_POWER() {
@@ -89,7 +92,12 @@ class StarkHal : public Esp32Hal {
 
   // LED
   virtual gpio_num_t LED_PIN() { return GPIO_NUM_4; }
-  virtual uint8_t LED_MAX_BRIGHTNESS() { return 40; }
+  virtual uint8_t LED_MAX_BRIGHTNESS() { return 20; }
+  // LEDs 1-4 (PRECHARGE, CONTACTOR NEG, CONTACTOR POS, BMS POWER) are chained off the STATUS LED
+  // (pixel 0). On boards with the older plain hardwired LEDs there's no physical RGB LED at those
+  // positions, so this extra chain data has nowhere to go and is simply a no-op; on boards with
+  // the RGB LED PCB it lights them. No user-facing option needed either way.
+  virtual uint8_t LED_COUNT() { return 5; }
 
   // Equipment stop pin
   virtual gpio_num_t EQUIPMENT_STOP_PIN() { return GPIO_NUM_2; }
@@ -97,6 +105,9 @@ class StarkHal : public Esp32Hal {
   // Battery wake up pins
   virtual gpio_num_t WUP_PIN1() { return GPIO_NUM_25; }
   virtual gpio_num_t WUP_PIN2() { return GPIO_NUM_32; }
+
+  // the FLA momentary push-button that can be long-pressed at runtime to start the Wi-Fi AP if not running
+  virtual gpio_num_t AP_BUTTON_PIN() { return GPIO_NUM_0; }
 
   std::vector<comm_interface> available_interfaces() {
     return {comm_interface::Modbus, comm_interface::RS485, comm_interface::CanNative, comm_interface::CanAddonMcp2515,

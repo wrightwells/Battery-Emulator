@@ -3,8 +3,6 @@
 #include <Arduino.h>
 
 #include "../datalayer/datalayer.h"
-#include "../devboard/utils/events.h"
-
 
 ZeroMotorcycle144Battery::ZeroMotorcycle144Battery() {
   datalayer_battery = &datalayer.battery;
@@ -184,11 +182,6 @@ void ZeroMotorcycle144Battery::transmit_can(unsigned long currentMillis) {
   }
 
   if (currentMillis - previousMillis10 >= INTERVAL_10_MS) {
-    if ((currentMillis - previousMillis10 >= INTERVAL_10_MS_DELAYED) && (currentMillis > BOOTUP_TIME)) {
-      set_event(EVENT_CAN_OVERRUN, (currentMillis - previousMillis10));
-    } else {
-      clear_event(EVENT_CAN_OVERRUN);
-    }
     previousMillis10 = currentMillis;
   }
 
